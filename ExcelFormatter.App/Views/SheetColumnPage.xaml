@@ -1,0 +1,218 @@
+<UserControl x:Class="ExcelFormatter.App.Views.SheetColumnPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F8FAFC">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="GroupedColumns" Source="{Binding Columns}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="SectionName"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="选择工作表与列" Style="{StaticResource PageTitleStyle}"/>
+            <TextBlock Text="{Binding GuideMessage}" Style="{StaticResource GuideTextStyle}"/>
+        </StackPanel>
+
+        <!-- 双栏布局 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：Sheet 列表 -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="📋 工作表"
+                               FontSize="15" FontWeight="Bold"
+                               Foreground="#1E293B" Margin="0,0,0,12"/>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Sheets}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton GroupName="Sheets"
+                                                 Style="{StaticResource ModernRadioButtonStyle}"
+                                                 Margin="0,2"
+                                                 Padding="12,10"
+                                                 Tag="{Binding}"
+                                                 IsChecked="{Binding IsSelected}"
+                                                 Checked="SheetRadioButton_Checked">
+                                        <RadioButton.Template>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="border"
+                                                        Background="Transparent"
+                                                        CornerRadius="8"
+                                                        Padding="12,10"
+                                                        Cursor="Hand">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="📄" FontSize="16" 
+                                                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Text="{Binding Name}" FontSize="14" 
+                                                                       Foreground="#1E293B" FontWeight="SemiBold"/>
+                                                            <TextBlock FontSize="11" Foreground="#94A3B8">
+                                                                <Run Text="{Binding RowCount}"/><Run Text=" 行 · "/>
+                                                                <Run Text="{Binding ColumnCount}"/><Run Text=" 列"/>
+                                                            </TextBlock>
+                                                            <!-- 区域数标签 -->
+                                                            <TextBlock FontSize="10" Foreground="#4A90D9" Margin="0,2,0,0">
+                                                                <Run Text="{Binding Sections.Count, Mode=OneWay}"/><Run Text=" 个区域 · "/>
+                                                                <Run Text="{Binding DataSectionCount, Mode=OneWay}"/><Run Text=" 个数据表"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#EFF6FF"/>
+                                                        <Setter TargetName="border" Property="BorderBrush" Value="#4A90D9"/>
+                                                        <Setter TargetName="border" Property="BorderThickness" Value="1.5"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </RadioButton.Template>
+                                    </RadioButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="4" Background="Transparent"
+                          HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+
+            <!-- 右侧：列列表 -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="📊 列选择" FontSize="15" FontWeight="Bold"
+                                   Foreground="#1E293B"/>
+                        <TextBlock FontSize="13" Foreground="#94A3B8" 
+                                   VerticalAlignment="Center" Margin="8,0,0,0">
+                            <Run Text="（已选 "/>
+                            <Run Text="{Binding SelectedColumns.Count, Mode=OneWay}" Foreground="#4A90D9" FontWeight="Bold"/>
+                            <Run Text=" 列）"/>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- 空状态：无列数据 -->
+                    <TextBlock Grid.Row="1"
+                               Text="📭 该工作表暂无数据"
+                               FontSize="16" Foreground="#94A3B8"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding HasColumns, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"/>
+
+                    <!-- 有数据时的列列表（按区域分组） -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasColumns, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <ItemsControl ItemsSource="{Binding Source={StaticResource GroupedColumns}}">
+                            <ItemsControl.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#F1F5F9" CornerRadius="6" 
+                                                    Padding="10,7" Margin="0,8,0,2">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock FontSize="13" FontWeight="SemiBold" 
+                                                                   Foreground="#1E293B">
+                                                            <Run Text="📊 "/><Run Text="{Binding Name, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="11" Foreground="#94A3B8" 
+                                                                   VerticalAlignment="Center" Margin="8,0,0,0">
+                                                            <Run Text="{Binding ItemCount, Mode=OneWay, StringFormat='{}{0} 列'}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,2" Padding="12,9" CornerRadius="8"
+                                            Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                            Cursor="Hand"
+                                            MouseLeftButtonDown="Column_MouseLeftButtonDown"
+                                            Tag="{Binding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0"
+                                                      IsChecked="{Binding IsSelected}"
+                                                      VerticalAlignment="Center"
+                                                      IsHitTestVisible="False"/>
+
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="14"
+                                                           Foreground="#1E293B" FontWeight="SemiBold"/>
+                                                <TextBlock FontSize="11" Foreground="#94A3B8" Margin="0,2,0,0">
+                                                    <Run Text="{Binding SampleData.Count, Mode=OneWay, StringFormat='样本: {}{0} 行'}"/>
+                                                    <Run Text=" · "/>
+                                                    <Run Text="{Binding AllData.Count, Mode=OneWay, StringFormat='共 {}{0} 行'}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <Border Grid.Column="2" CornerRadius="4" Padding="6,2"
+                                                    VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding InferredType}" Value="日期">
+                                                                <Setter Property="Background" Value="#E0F2FE"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding InferredType}" Value="数字">
+                                                                <Setter Property="Background" Value="#DCFCE7"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding InferredType}" Value="文本">
+                                                                <Setter Property="Background" Value="#F1F5F9"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding InferredType}" FontSize="11"
+                                                           Foreground="#64748B"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

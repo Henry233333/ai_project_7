@@ -1,0 +1,33 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Excel 格式化工具"
+           Manufacturer="ExcelFormatter"
+           Version="1.0.0.0"
+           UpgradeCode="8A7F2C3D-5E6A-4B1D-9F3C-7A8E2D1F4B6C"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="已安装更高版本。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="MainFeature" Title="Excel 格式化工具" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="Shortcuts" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="ExcelFormatter">
+        <Component Id="MainExecutable" Guid="B9D8E7F6-5A4C-3B2D-1E0F-8A7B6C5D4E3F">
+          <File Id="ExcelFormatterEXE" Source="..\publish\output\ExcelFormatter.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="Shortcuts" Guid="A1B2C3D4-5E6F-7A8B-9C0D-1E2F3A4B5C6D">
+        <Shortcut Id="DesktopShortcut" Name="Excel 格式化工具" Target="[INSTALLFOLDER]ExcelFormatter.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\ExcelFormatter" Name="installed" Value="1" Type="integer" KeyPath="yes" />
+        <Shortcut Id="StartMenuShortcut" Name="Excel 格式化工具" Target="[INSTALLFOLDER]ExcelFormatter.exe" WorkingDirectory="INSTALLFOLDER" Directory="ProgramMenuFolder" />
+      </Component>
+    </StandardDirectory>
+
+  </Package>
+</Wix>

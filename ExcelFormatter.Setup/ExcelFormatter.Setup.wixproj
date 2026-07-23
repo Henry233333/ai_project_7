@@ -1,0 +1,7 @@
+<Project Sdk="WixToolset.Sdk">
+  <PropertyGroup>
+    <OutputType>Msi</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputName>ExcelFormatter_Setup</OutputName>
+  </PropertyGroup>
+</Project>
